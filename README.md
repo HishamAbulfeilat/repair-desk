@@ -4,7 +4,10 @@ A small phone app for an invented bicycle repair shop. Customers write in Arabic
 
 This is an exercise. All the data is made up, and nothing is ever sent to a customer.
 
-You can watch it working on my phone here (three minutes): [docs/repair-desk-demo.mp4](docs/repair-desk-demo.mp4)
+You can watch it working in two videos:
+
+- [On my phone](docs/repair-desk-s20.mp4), a screen recording (2 min 53 s)
+- [Demo with captions](docs/repair-desk-demo.mp4), which also shows what happens when the AI is down (2 min 33 s)
 
 - **App:** Flutter, in Arabic and English, for Android and the browser
 - **Backend:** TypeScript on Node.js, with a SQLite database
