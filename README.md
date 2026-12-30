@@ -10,7 +10,9 @@ This is an exercise. All the data is made up, and nothing is ever sent to a cust
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 22.18 or newer. Nothing else: the database is part of Node, and a built copy of the app is already in `backend/public`.
+It takes a few minutes. First install [Node.js](https://nodejs.org) (the LTS version; 22.18 is the oldest that works) and [Git](https://git-scm.com). That's all: the database is part of Node, and a built copy of the app is already in `backend/public`, so you don't need Flutter.
+
+**1. Get the code**
 
 ```bash
 git clone https://github.com/HishamAbulfeilat/repair-desk.git
@@ -21,20 +23,22 @@ cp .env.example .env
 
 On Windows, use `copy` in place of `cp`.
 
-Choose the AI in `backend/.env`:
+**2. Choose the AI**, by editing the file `backend/.env`:
 
 - **Gemini, the quick way:** make a free key at <https://aistudio.google.com/apikey> and paste it after `AI_API_KEY=`.
-- **Ollama, no key:** install [Ollama](https://ollama.com), run `ollama pull gemma4:e4b` (a big download, several GB), then use Option B in the file.
+- **Ollama, no key:** install [Ollama](https://ollama.com), run `ollama pull gemma4:e4b` (several GB, so it can take longer than ten minutes), then use Option B in the file: put a `#` in front of the Option A lines and remove it from the Option B lines.
 - **No AI:** leave the file as it is. Messages are saved, dangerous words still go to the top, and the owner answers by hand.
 
-Then add the ten sample messages and start:
+**3. Add the ten sample messages and start:**
 
 ```bash
 npm run seed
 npm start
 ```
 
-Open <http://localhost:3000>. The AI reads the messages one by one, and the page updates by itself.
+**4. Open <http://localhost:3000>.** The AI reads the messages one by one, and the page updates by itself. With Gemma on a computer without a graphics card, all ten took about three minutes.
+
+If a message says "Not read by the AI", the terminal shows why, for example a missing key (error 400).
 
 To start again from zero, stop the server, delete the folder `backend/data`, and run `npm run seed` again.
 
