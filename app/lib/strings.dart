@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import 'message.dart';
@@ -88,3 +89,6 @@ class Strings {
 /// Arabic text reads from the right, whatever the language of the app is.
 TextDirection directionOf(String text) =>
     RegExp(r'[\u0600-\u06FF]').hasMatch(text) ? TextDirection.rtl : TextDirection.ltr;
+
+String formatTime(BuildContext context, DateTime time) =>
+    DateFormat.MMMd(Localizations.localeOf(context).languageCode).add_jm().format(time);

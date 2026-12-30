@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
@@ -71,13 +70,14 @@ class _ListPageState extends State<ListPage> {
 
   Future<void> _askServerAddress() async {
     final s = Strings.of(context);
-    final field = TextEditingController(text: widget.api.baseUrl);
+    var typed = widget.api.baseUrl;
     final address = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(s.serverAddress),
-        content: TextField(
-          controller: field,
+        content: TextFormField(
+          initialValue: typed,
+          onChanged: (text) => typed = text,
           autofocus: true,
           keyboardType: TextInputType.url,
           textDirection: TextDirection.ltr,
@@ -85,7 +85,7 @@ class _ListPageState extends State<ListPage> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: Text(s.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, field.text.trim()), child: Text(s.save)),
+          FilledButton(onPressed: () => Navigator.pop(context, typed.trim()), child: Text(s.save)),
         ],
       ),
     );
@@ -245,6 +245,12 @@ class MessageCard extends StatelessWidget {
     final color = urgencyColor(message.urgency);
     final faded = Theme.of(context).colorScheme.onSurfaceVariant;
     final summary = s.summary(message);
+    final aiInfo = switch (message.aiStatus) {
+      AiStatus.done => s.category(message.category),
+      AiStatus.pending => s.aiReading,
+      AiStatus.failed => s.aiFailedShort,
+      AiStatus.skipped => null,
+    };
 
     // The AI's summary when there is one, otherwise the customer's own words.
     final line = summary.isNotEmpty ? summary : message.text;
@@ -295,10 +301,7 @@ class MessageCard extends StatelessWidget {
                       style: TextStyle(color: color, fontWeight: FontWeight.w700),
                     ),
                     Text(s.status(message.status), style: TextStyle(color: faded)),
-                    if (message.aiStatus == AiStatus.done)
-                      Text(s.category(message.category), style: TextStyle(color: faded)),
-                    if (message.aiStatus == AiStatus.pending) Text(s.aiReading, style: TextStyle(color: faded)),
-                    if (message.aiStatus == AiStatus.failed) Text(s.aiFailedShort, style: TextStyle(color: faded)),
+                    if (aiInfo != null) Text(aiInfo, style: TextStyle(color: faded)),
                   ],
                 ),
               ],
@@ -309,6 +312,3 @@ class MessageCard extends StatelessWidget {
     );
   }
 }
-
-String formatTime(BuildContext context, DateTime time) =>
-    DateFormat.MMMd(Localizations.localeOf(context).languageCode).add_jm().format(time);

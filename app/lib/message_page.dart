@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
-import 'list_page.dart' show formatTime;
 import 'message.dart';
 import 'strings.dart';
 import 'theme.dart';
@@ -117,6 +116,7 @@ class _MessagePageState extends State<MessagePage> {
     final s = Strings.of(context);
     final summary = s.summary(_message);
     final suggestion = _message.suggestedReply;
+    final customerText = _message.text.trim().isEmpty ? s.emptyText : _message.text;
 
     return PopScope(
       canPop: !_hasUnsavedReply,
@@ -172,8 +172,8 @@ class _MessagePageState extends State<MessagePage> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(color: const Color(0xFFE6EBE4), borderRadius: BorderRadius.circular(14)),
               child: SelectableText(
-                _message.text.trim().isEmpty ? s.emptyText : _message.text,
-                textDirection: directionOf(_message.text.trim().isEmpty ? s.emptyText : _message.text),
+                customerText,
+                textDirection: directionOf(customerText),
                 style: const TextStyle(fontSize: 16, height: 1.45),
               ),
             ),
