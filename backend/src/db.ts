@@ -137,10 +137,11 @@ export function openStore(file: string) {
       db.prepare("UPDATE messages SET ai_status = 'pending', ai_error = NULL WHERE id = ?").run(id);
     },
 
+    // Possible dangers are read first.
     nextPending(): Message | undefined {
-      return db.prepare("SELECT * FROM messages WHERE ai_status = 'pending' ORDER BY id LIMIT 1").get() as
-        | Message
-        | undefined;
+      return db
+        .prepare("SELECT * FROM messages WHERE ai_status = 'pending' ORDER BY urgency = 'high' DESC, id LIMIT 1")
+        .get() as Message | undefined;
     },
 
     close() {
