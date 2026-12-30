@@ -46,9 +46,7 @@ class _NewMessagePageState extends State<NewMessagePage> {
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(s.newMessage, style: const TextStyle(fontWeight: FontWeight.w700)),
-      ),
+      appBar: AppBar(title: Text(s.newMessage)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

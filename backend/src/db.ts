@@ -7,13 +7,14 @@ export const STATUSES = ["new", "in_progress", "done"] as const;
 export const URGENCIES = ["low", "normal", "high"] as const;
 export const CATEGORIES = ["repair", "price", "sales", "complaint", "thanks", "other"] as const;
 
-export type Status = (typeof STATUSES)[number];
-export type Urgency = (typeof URGENCIES)[number];
-export type Category = (typeof CATEGORIES)[number];
-
 // pending: waiting for the AI.  done: checked AI answer saved.
 // failed: the AI was down, slow or wrong.  skipped: nothing to read (empty message).
-export type AiStatus = "pending" | "done" | "failed" | "skipped";
+const AI_STATUSES = ["pending", "done", "failed", "skipped"] as const;
+
+type Status = (typeof STATUSES)[number];
+type Urgency = (typeof URGENCIES)[number];
+type Category = (typeof CATEGORIES)[number];
+type AiStatus = (typeof AI_STATUSES)[number];
 
 export type Triage = {
   category: Category;
@@ -35,25 +36,27 @@ export type Message = Triage & {
   reply: string | null; // the owner's own text; null means "not edited yet"
 };
 
-export type NewMessage = Pick<Message, "customer" | "text" | "received_at" | "ai_status"> & Triage;
-export type OwnerChanges = Partial<Pick<Message, "status" | "reply" | "owner_urgency">>;
+type NewMessage = Pick<Message, "customer" | "text" | "received_at" | "ai_status"> & Triage;
+type OwnerChanges = Partial<Pick<Message, "status" | "reply" | "owner_urgency">>;
 
-// The CHECK rules repeat the lists above on purpose: even a bug in our code can't save a wrong value.
+const oneOf = (values: readonly string[]) => `IN (${values.map((value) => `'${value}'`).join(", ")})`;
+
+// The database checks the same lists again, so even a bug in our code can't save a wrong value.
 const SCHEMA = `
   CREATE TABLE IF NOT EXISTS messages (
     id              INTEGER PRIMARY KEY,
     customer        TEXT NOT NULL,
     text            TEXT NOT NULL,
     received_at     TEXT NOT NULL,
-    status          TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'in_progress', 'done')),
-    ai_status       TEXT NOT NULL CHECK (ai_status IN ('pending', 'done', 'failed', 'skipped')),
+    status          TEXT NOT NULL DEFAULT 'new' CHECK (status ${oneOf(STATUSES)}),
+    ai_status       TEXT NOT NULL CHECK (ai_status ${oneOf(AI_STATUSES)}),
     ai_error        TEXT,
-    category        TEXT NOT NULL CHECK (category IN ('repair', 'price', 'sales', 'complaint', 'thanks', 'other')),
-    urgency         TEXT NOT NULL CHECK (urgency IN ('low', 'normal', 'high')),
+    category        TEXT NOT NULL CHECK (category ${oneOf(CATEGORIES)}),
+    urgency         TEXT NOT NULL CHECK (urgency ${oneOf(URGENCIES)}),
     summary_en      TEXT NOT NULL,
     summary_ar      TEXT NOT NULL,
     suggested_reply TEXT NOT NULL,
-    owner_urgency   TEXT CHECK (owner_urgency IN ('low', 'normal', 'high')),
+    owner_urgency   TEXT CHECK (owner_urgency ${oneOf(URGENCIES)}),
     reply           TEXT
   ) STRICT;
 `;

@@ -47,7 +47,7 @@ function numbersIn(text: string): string[] {
 }
 
 // Valid JSON can still be a bad answer. This returns the reason, or null when the answer is fine.
-export function findProblem(customerText: string, answer: Triage): string | null {
+function findProblem(customerText: string, answer: Triage): string | null {
   const reply = answer.suggested_reply;
   if (hasArabic(customerText) !== hasArabic(reply)) return "suggested_reply is not in the customer's language";
   if (!hasArabic(answer.summary_ar)) return "summary_ar is not in Arabic";

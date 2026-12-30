@@ -10,7 +10,12 @@ final appTheme = ThemeData(
   fontFamily: 'Plex',
   scaffoldBackgroundColor: _paper,
   colorScheme: ColorScheme.fromSeed(seedColor: _green, primary: _green, surface: Colors.white, onSurface: _ink),
-  appBarTheme: const AppBarTheme(backgroundColor: _paper, foregroundColor: _ink, scrolledUnderElevation: 0),
+  appBarTheme: const AppBarTheme(
+    backgroundColor: _paper,
+    foregroundColor: _ink,
+    scrolledUnderElevation: 0,
+    titleTextStyle: TextStyle(fontFamily: 'Plex', fontSize: 22, fontWeight: FontWeight.w700, color: _ink),
+  ),
   cardTheme: const CardThemeData(color: Colors.white),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
     backgroundColor: _green,

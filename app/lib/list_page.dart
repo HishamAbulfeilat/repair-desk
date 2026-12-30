@@ -105,7 +105,7 @@ class _ListPageState extends State<ListPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(s.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(s.title),
         actions: [
           if (!kIsWeb)
             IconButton(icon: const Icon(Icons.dns_outlined), tooltip: s.serverAddress, onPressed: _askServerAddress),

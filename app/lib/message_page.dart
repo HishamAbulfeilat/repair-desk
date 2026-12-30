@@ -124,9 +124,7 @@ class _MessagePageState extends State<MessagePage> {
         if (!didPop) _askBeforeLeaving();
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(_message.customer, style: const TextStyle(fontWeight: FontWeight.w700)),
-        ),
+        appBar: AppBar(title: Text(_message.customer)),
         // Always visible, within reach of the thumb.
         bottomNavigationBar: Material(
           color: Colors.white,
