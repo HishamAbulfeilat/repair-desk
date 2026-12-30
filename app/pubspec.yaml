@@ -1,7 +1,7 @@
 name: repair_desk
 description: "Repair Desk: helps a bicycle shop answer its customers."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.13.0
