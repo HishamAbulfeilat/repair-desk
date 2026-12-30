@@ -89,7 +89,9 @@ class _ListPageState extends State<ListPage> {
         ],
       ),
     );
-    if (address != null && address.isNotEmpty) widget.onServerChanged(address.replaceAll(RegExp(r'/+$'), ''));
+    if (address == null || address.isEmpty) return;
+    final full = address.startsWith('http') ? address : 'http://$address';
+    widget.onServerChanged(full.replaceAll(RegExp(r'/+$'), ''));
   }
 
   @override
@@ -135,7 +137,9 @@ class _ListPageState extends State<ListPage> {
                             children: [
                               Padding(
                                 padding: const EdgeInsets.all(48),
-                                child: Text(s.noMessages, textAlign: TextAlign.center),
+                                child: _messages == null && !kIsWeb
+                                    ? _ServerNeeded(onPressed: _askServerAddress)
+                                    : Text(s.noMessages, textAlign: TextAlign.center),
                               ),
                             ],
                           )
@@ -151,6 +155,25 @@ class _ListPageState extends State<ListPage> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// What a phone shows on the first start, before it knows where the backend is.
+class _ServerNeeded extends StatelessWidget {
+  const _ServerNeeded({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    return Column(
+      spacing: 16,
+      children: [
+        Text(s.serverNeeded, textAlign: TextAlign.center),
+        FilledButton(onPressed: onPressed, child: Text(s.serverAddress)),
+      ],
     );
   }
 }

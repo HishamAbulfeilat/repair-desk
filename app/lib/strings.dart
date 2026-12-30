@@ -25,6 +25,10 @@ class Strings {
   String get offline =>
       _t('Can\'t reach the server. What you see may be old.', 'لا يمكن الوصول إلى الخادم. قد تكون المعلومات قديمة.');
   String get tryAgain => _t('Try again', 'حاول مرة أخرى');
+  String get serverNeeded => _t(
+    'Type the address of the computer that runs the backend, for example 192.168.1.20:3000.',
+    'اكتب عنوان الكمبيوتر الذي يعمل عليه الخادم، مثلاً 192.168.1.20:3000.',
+  );
   String get serverAddress => _t('Server address', 'عنوان الخادم');
 
   // Message page

@@ -105,6 +105,7 @@ const AI_FAILURES: Record<string, (res: ServerResponse) => void> = {
   "is down": (res) => res.writeHead(503).end(),
   "does not send JSON": (res) => res.end(JSON.stringify({ choices: [{ message: { content: "Sure! Here you go" } }] })),
   "invents an urgency": sayJson({ ...GOOD_ANSWER, urgency: "super high" }),
+  "writes a long summary": sayJson({ ...GOOD_ANSWER, summary_en: "Brakes do not work.\nThe customer is in a hurry." }),
   "invents a price": sayJson({ ...GOOD_ANSWER, suggested_reply: "The repair costs 25 JOD, see you soon." }),
   "answers in the wrong language": sayJson({ ...GOOD_ANSWER, suggested_reply: "أهلا، رح نفحص الدراجة ونرد عليك." }),
 };

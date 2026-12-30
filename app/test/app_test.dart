@@ -42,6 +42,22 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('on a phone that has no backend yet, the owner can type its address', (tester) async {
+    SharedPreferences.setMockInitialValues({'language': 'en'});
+    final settings = await SharedPreferences.getInstance();
+    final nothingThere = MockClient((_) async => throw http.ClientException('no answer'));
+    await tester.pumpWidget(RepairDeskApp(settings: settings, api: Api('http://test', nothingThere)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Server address'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '192.168.1.20:3000/');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(settings.getString('server'), 'http://192.168.1.20:3000');
+  });
+
   testWidgets('switching to Arabic turns the page right-to-left and shows the Arabic summary', (tester) async {
     await startApp(tester, [message(id: 1, customer: 'Lina', aiStatus: 'done')]);
     expect(find.text('Brakes do not work'), findsOneWidget);

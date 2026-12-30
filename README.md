@@ -43,7 +43,7 @@ To start again from zero, stop the server, delete the folder `backend/data`, and
 The phone and the computer must be on the same Wi-Fi. Find the computer's address (`ipconfig` on Windows, `ip addr` or `ifconfig` on Linux and Mac), for example `192.168.1.20`.
 
 - **Browser:** open `http://192.168.1.20:3000`.
-- **Android app:** install `repair-desk.apk` from the [Releases](https://github.com/HishamAbulfeilat/repair-desk/releases) page, tap the server icon at the top, and type the same address.
+- **Android app:** install `repair-desk.apk` from the [Releases](https://github.com/HishamAbulfeilat/repair-desk/releases) page, tap **Server address**, and type the same address. The server icon at the top changes it later.
 
 ## Tests
 
@@ -55,12 +55,12 @@ cd app && flutter test      # needs Flutter
 The backend tests use the real API and a real database file. Only the AI is a stand-in, so a test can make it slow, broken or wrong:
 
 1. A message goes from new to done, and is still there after a restart.
-2. When the AI is slow, down or wrong (six cases), the message is saved, the owner can work, and "Try again" works.
+2. When the AI is slow, down or wrong (seven cases), the message is saved, the owner can work, and "Try again" works.
 3. A message that gives orders changes nothing, even if the AI obeys it.
 4. The most urgent message is first, and finished work is last.
 5. Wrong input gets a clear error, and an empty message is accepted.
 
-The two app tests check the switch to Arabic, and that the owner can finish a message when the AI failed.
+The three app tests check the switch to Arabic, typing the backend's address on a phone, and that the owner can finish a message when the AI failed.
 
 ## API
 

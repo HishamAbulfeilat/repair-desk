@@ -37,7 +37,7 @@ class Api {
         request.headers['content-type'] = 'application/json';
         request.body = jsonEncode(body);
       }
-      final response = await http.Response.fromStream(await _client.send(request)).timeout(const Duration(seconds: 10));
+      final response = await _client.send(request).then(http.Response.fromStream).timeout(const Duration(seconds: 10));
       if (response.statusCode >= 400) throw ApiException();
       return jsonDecode(utf8.decode(response.bodyBytes));
     } catch (_) {
