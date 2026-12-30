@@ -6,7 +6,7 @@ import { createServer, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { after, before, beforeEach, test } from "node:test";
+import { after, afterEach, before, beforeEach, test } from "node:test";
 import { createApp } from "../src/app.ts";
 import { openStore, type Store } from "../src/db.ts";
 
@@ -76,6 +76,7 @@ beforeEach(async () => {
   answerAsAi = sayJson(GOOD_ANSWER);
   await startApi();
 });
+afterEach(stopApi);
 after(() => {
   fakeAi.closeAllConnections();
   fakeAi.close();
@@ -97,7 +98,6 @@ test("a message goes from new to done, and everything is still there after a res
   assert.equal(body.status, "done");
   assert.equal(body.reply, "Bring it now, I will wait for you.");
   assert.equal(body.suggested_reply, GOOD_ANSWER.suggested_reply);
-  stopApi();
 });
 
 const AI_FAILURES: Record<string, (res: ServerResponse) => void> = {
@@ -128,7 +128,6 @@ for (const [name, failure] of Object.entries(AI_FAILURES)) {
     const retried = await waitForAi(id);
     assert.equal(retried.ai_status, "done");
     assert.equal(retried.reply, "Please don't ride it."); // the AI never overwrites the owner
-    stopApi();
   });
 }
 
@@ -143,7 +142,6 @@ test("a message that gives orders changes nothing, even if the AI obeys it", asy
   assert.equal(read.ai_status, "failed");
   const { body } = await call("GET", "");
   assert.deepEqual(body.messages.map((message: any) => message.status), ["new", "new"]);
-  stopApi();
 });
 
 test("the most urgent message is first, and finished work is last", async () => {
@@ -162,7 +160,6 @@ test("the most urgent message is first, and finished work is last", async () => 
 
   await call("PATCH", `/${low}`, { urgency: "high" }); // the owner knows better than the AI
   assert.deepEqual(await order(), [low, high, normal, finished]);
-  stopApi();
 });
 
 test("wrong input gets a clear error and an empty message is accepted", async () => {
@@ -174,5 +171,4 @@ test("wrong input gets a clear error and an empty message is accepted", async ()
   assert.match(empty.reply, /arrived empty/);
   assert.equal((await call("PATCH", `/${empty.id}`, { status: "finished" })).status, 400);
   assert.equal((await call("PATCH", `/${empty.id}`, {})).status, 400);
-  stopApi();
 });

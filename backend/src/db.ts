@@ -73,7 +73,7 @@ const MOST_URGENT_FIRST = `
 export type Store = ReturnType<typeof openStore>;
 
 export function openStore(file: string) {
-  if (file !== ":memory:") mkdirSync(dirname(file), { recursive: true });
+  mkdirSync(dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec("PRAGMA journal_mode = WAL");
   db.exec(SCHEMA);
@@ -96,19 +96,10 @@ export function openStore(file: string) {
         .prepare(
           `INSERT INTO messages
              (customer, text, received_at, ai_status, category, urgency, summary_en, summary_ar, suggested_reply)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           VALUES
+             (:customer, :text, :received_at, :ai_status, :category, :urgency, :summary_en, :summary_ar, :suggested_reply)`,
         )
-        .run(
-          message.customer,
-          message.text,
-          message.received_at,
-          message.ai_status,
-          message.category,
-          message.urgency,
-          message.summary_en,
-          message.summary_ar,
-          message.suggested_reply,
-        );
+        .run(message);
       return get(Number(result.lastInsertRowid))!;
     },
 
@@ -127,9 +118,10 @@ export function openStore(file: string) {
       db.prepare(
         `UPDATE messages
          SET ai_status = 'done', ai_error = NULL,
-             category = ?, urgency = ?, summary_en = ?, summary_ar = ?, suggested_reply = ?
-         WHERE id = ?`,
-      ).run(triage.category, triage.urgency, triage.summary_en, triage.summary_ar, triage.suggested_reply, id);
+             category = :category, urgency = :urgency, summary_en = :summary_en, summary_ar = :summary_ar,
+             suggested_reply = :suggested_reply
+         WHERE id = :id`,
+      ).run({ ...triage, id });
     },
 
     setAiFailed(id: number, error: string) {
