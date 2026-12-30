@@ -63,12 +63,14 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Save reply'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
+    await tester.enterText(find.byType(TextField), 'Please do not ride it. We will call you.');
+    await tester.pump();
+    await tester.tap(find.text('Done')); // also saves the last edit
     await tester.pumpAndSettle();
 
     expect(sent, [
       'PATCH /api/messages/1 {"reply":"Please do not ride it."}',
-      'PATCH /api/messages/1 {"status":"done"}',
+      'PATCH /api/messages/1 {"status":"done","reply":"Please do not ride it. We will call you."}',
     ]);
   });
 }

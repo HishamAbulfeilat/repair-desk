@@ -82,6 +82,15 @@ class _MessagePageState extends State<MessagePage> {
   Future<void> _saveReply() =>
       _change(() => widget.api.update(_message.id, reply: _reply.text), success: Strings.of(context).saved);
 
+  /// A reply that is not saved yet goes along with the new status, so it can't be forgotten.
+  void _saveStatus(Status status) {
+    final reply = _hasUnsavedReply ? _reply.text : null;
+    _change(
+      () => widget.api.update(_message.id, status: status, reply: reply),
+      success: Strings.of(context).saved,
+    );
+  }
+
   void _copyReply() {
     Clipboard.setData(ClipboardData(text: _reply.text));
     _say(Strings.of(context).copied);
@@ -133,9 +142,7 @@ class _MessagePageState extends State<MessagePage> {
                   selected: _message.status,
                   label: s.status,
                   color: Theme.of(context).colorScheme.primary,
-                  onSelected: _saving
-                      ? null
-                      : (status) => _change(() => widget.api.update(_message.id, status: status), success: s.saved),
+                  onSelected: _saving ? null : _saveStatus,
                 ),
               ],
             ),

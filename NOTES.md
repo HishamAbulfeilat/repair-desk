@@ -16,6 +16,7 @@
 - Login, payments and store release, as the test asked.
 - Really sending a reply. The owner copies it.
 - Live updates through a socket. The app asks again every few seconds, which is enough for one shop.
+- An iPhone build. The same Flutter code can make one, but it needs a Mac. The browser copy is there for iPhones; I haven't tried it on a real one.
 - Message history per customer. "it broke again" would be easier to answer with it.
 - Pages in the list. It loads every message, which is fine for hundreds and not for many thousands.
 

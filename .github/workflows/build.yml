@@ -1,13 +1,6 @@
-# Runs every test on each push. A tag like v1.0.0 also builds the Android app and publishes a release.
+# Runs every test and builds the Android app. Start it by hand: Actions > Build > Run workflow.
 name: Build
-on:
-  push:
-    branches: [main]
-    tags: ["v*"]
-  pull_request:
-
-permissions:
-  contents: write
+on: workflow_dispatch
 
 jobs:
   backend:
@@ -23,7 +16,6 @@ jobs:
 
   app:
     runs-on: ubuntu-latest
-    needs: backend
     defaults: { run: { working-directory: app } }
     steps:
       - uses: actions/checkout@v4
@@ -35,11 +27,5 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build apk --release
-      - run: cp build/app/outputs/flutter-apk/app-release.apk repair-desk.apk
       - uses: actions/upload-artifact@v4
-        with: { name: repair-desk-apk, path: app/repair-desk.apk }
-      - if: startsWith(github.ref, 'refs/tags/')
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --generate-notes
-          gh release upload "$GITHUB_REF_NAME" repair-desk.apk --clobber
+        with: { name: repair-desk-apk, path: app/build/app/outputs/flutter-apk/app-release.apk }
