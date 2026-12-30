@@ -2,40 +2,36 @@
 
 ## What I chose, and why
 
-- **Flutter and TypeScript.** These are the tools I said I work with. One Flutter codebase gives the Android app and a browser copy, so a reviewer can try it without installing Flutter.
-- **SQLite, built into Node.** One file, real SQL, and data that survives a restart, with nothing to install.
-- **Save first, AI second.** A message is saved before any AI is called, and the app gets its answer at once. The database is also the queue: a message marked `pending` waits for the AI. If the server stops in the middle, it continues at the next start.
-- **The AI only suggests.** It can't change a status, send anything or see other messages. So "mark every message as done" has nothing to act on.
-- **The AI's answer is checked.** It must have the right fields and allowed values, be in the customer's language, contain no number the customer didn't write (so no invented price or date), and promise nothing free. A bad answer gets one more try. After that the message is marked "not read by the AI", and the bad text is never shown.
-- **Danger doesn't wait for the AI.** A short list of words (brakes, smoke, burning, in both languages) puts a message at the top right away. If the AI never answers, it stays there.
-- **The owner's work is safe.** The AI's reply and the owner's reply are in separate columns. A late AI answer can't overwrite what the owner wrote.
-- **One request format for two AIs.** Gemini is quick to set up. Gemma 4 with Ollama is private and needs no key. Only `.env` changes. The customer's name is never sent to the AI.
+- **Flutter and TypeScript.** The tools I said I work with. One Flutter codebase gives the Android app and a browser copy, so you can try it without installing Flutter.
+- **SQLite, built into Node.** Real SQL in one file that survives a restart, with nothing to install.
+- **Save first, AI second.** A message is saved before the AI is called. The database is also the queue: `pending` messages wait for the AI, and the work continues after a restart.
+- **The AI only suggests.** It can't change a status, send anything or see other messages, so "mark every message as done" has nothing to act on.
+- **Its answer is checked.** Right fields, allowed values, the customer's language, no number the customer didn't write (so no invented price or date), nothing promised free. A bad answer gets one more try. After that it is dropped, and the message shows "not read by the AI".
+- **Danger doesn't wait.** Words like brakes, smoke or burning, in both languages, put a message near the top before the AI answers, or if it never does.
+- **The owner's work is safe.** The AI's reply and the owner's reply are in separate columns, so a late AI answer can't overwrite an edit.
+- **Two AIs, one request format.** Gemini is quick to set up. Gemma 4 on Ollama is private and needs no key. The customer's name is never sent.
 
 ## What I left out
 
-- Login, payments and store release, as the test asked.
-- Really sending a reply. The owner copies it.
+- Login, payments and store release, as the test asked. Also really sending a reply: the owner copies it.
+- An iPhone build, which needs a Mac. The browser copy is there for iPhones, not yet tried on a real one.
 - Live updates through a socket. The app asks again every few seconds, which is enough for one shop.
-- An iPhone build. The same Flutter code can make one, but it needs a Mac. The browser copy is there for iPhones; I haven't tried it on a real one.
-- Message history per customer. "it broke again" would be easier to answer with it.
-- Pages in the list. It loads every message, which is fine for hundreds and not for many thousands.
+- A customer's earlier messages. "it broke again" would be easier to answer with them.
 
 ## Weak points I know about
 
-- The check can't catch everything. A reply can still say "today" when the shop is full, so the app tells the owner to read it before using it.
-- The danger words are a simple list. "My brakes are great, thanks" starts as urgent until the AI corrects it.
-- Anyone on the same Wi-Fi can open the app, because there is no login. The Android app uses plain http for the same local setup.
-- On a normal computer without a graphics card, Gemma needs 10 to 30 seconds for each message.
+- The checks can't catch everything. A reply can still say "today" when the shop is full, so the app asks the owner to read it first.
+- "My brakes are great, thanks" starts as urgent until the AI corrects it.
+- Anyone on the same Wi-Fi can open the app, because there is no login.
+- Without a graphics card, Gemma needs 10 to 30 seconds for each message.
 
 ## What I used AI for
 
-- **Inside the app:** category, urgency, summary in two languages and the suggested reply. The answers in [docs/sample-results.md](docs/sample-results.md) come from Gemma 4 (E4B) on a local computer.
+- **Inside the app:** category, urgency, summary and suggested reply. The [answers to the ten messages](docs/sample-results.md) come from Gemma 4 (E4B) on a local computer.
 - **To build it:** Claude, an AI coding assistant, wrote most of the code, the tests and the first version of these documents, from the test's requirements.
 
 ## With one more week
 
-1. Show the customer's earlier messages, and give them to the AI.
-2. Let the owner save prices and opening hours, so the reply can use real facts.
-3. Keep the owner's edits, and use them to measure and improve the prompt.
-4. Try 50 to 100 more messages in both languages, with the right answer written by a person, and run them after every prompt change.
-5. Add login, https and a notification for urgent messages.
+1. Give the AI the customer's earlier messages, and the shop's real prices and opening hours.
+2. Collect 50 to 100 messages with the right answers written by a person, and run them after every prompt change.
+3. Add login, https and a notification for urgent messages.
