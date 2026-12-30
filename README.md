@@ -47,7 +47,13 @@ To start again from zero, stop the server, delete the folder `backend/data`, and
 The phone and the computer must be on the same Wi-Fi. Find the computer's address (`ipconfig` on Windows, `ip addr` or `ifconfig` on Linux and Mac), for example `192.168.1.20`.
 
 - **Browser:** open `http://192.168.1.20:3000`.
-- **Android app:** install `repair-desk.apk` from the [Releases](https://github.com/HishamAbulfeilat/repair-desk/releases) page, tap **Server address**, and type the same address. The server icon at the top changes it later.
+- **Android app:** install `repair-desk.apk` from the [Releases](https://github.com/HishamAbulfeilat/repair-desk/releases) page, tap **Server address**, and type the same address. The server icon at the top changes it later. The APK only works on 64-bit phones, which is almost all newer ones.
+
+If the phone can't reach the server but `http://localhost:3000` opens on the computer, the firewall is probably blocking port 3000. On Windows, allow Node.js on private networks when it asks. If it doesn't ask, run this in a terminal opened as administrator:
+
+```
+netsh advfirewall firewall add rule name="Repair Desk" dir=in action=allow protocol=TCP localport=3000 remoteip=localsubnet
+```
 
 ## Tests
 
