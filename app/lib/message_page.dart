@@ -78,17 +78,11 @@ class _MessagePageState extends State<MessagePage> {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(text), duration: const Duration(seconds: 2)));
 
-  Future<void> _saveReply() =>
-      _change(() => widget.api.update(_message.id, reply: _reply.text), success: Strings.of(context).saved);
-
-  /// A reply that is not saved yet goes along with the new status, so it can't be forgotten.
-  void _saveStatus(Status status) {
-    final reply = _hasUnsavedReply ? _reply.text : null;
-    _change(
-      () => widget.api.update(_message.id, status: status, reply: reply),
-      success: Strings.of(context).saved,
-    );
-  }
+  /// A reply that is not saved yet goes along with a new status, so it can't be forgotten.
+  Future<void> _save({Status? status}) => _change(
+    () => widget.api.update(_message.id, status: status, reply: _hasUnsavedReply ? _reply.text : null),
+    success: Strings.of(context).saved,
+  );
 
   void _copyReply() {
     Clipboard.setData(ClipboardData(text: _reply.text));
@@ -140,7 +134,7 @@ class _MessagePageState extends State<MessagePage> {
                   selected: _message.status,
                   label: s.status,
                   color: Theme.of(context).colorScheme.primary,
-                  onSelected: _saving ? null : _saveStatus,
+                  onSelected: _saving ? null : (status) => _save(status: status),
                 ),
               ],
             ),
@@ -209,7 +203,7 @@ class _MessagePageState extends State<MessagePage> {
             Row(
               spacing: 8,
               children: [
-                FilledButton(onPressed: _hasUnsavedReply && !_saving ? _saveReply : null, child: Text(s.saveReply)),
+                FilledButton(onPressed: _hasUnsavedReply && !_saving ? _save : null, child: Text(s.saveReply)),
                 OutlinedButton(onPressed: _reply.text.isEmpty ? null : _copyReply, child: Text(s.copy)),
               ],
             ),

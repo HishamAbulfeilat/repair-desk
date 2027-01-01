@@ -18,16 +18,18 @@ class Api {
     return [for (final item in json['messages']) Message.fromJson(item)];
   }
 
-  Future<Message> get(int id) async => Message.fromJson(await _send('GET', '/$id'));
+  Future<Message> get(int id) => _sendOne('GET', '/$id');
 
-  Future<Message> add(String customer, String text) async =>
-      Message.fromJson(await _send('POST', '', {'customer': customer, 'text': text}));
+  Future<Message> add(String customer, String text) => _sendOne('POST', '', {'customer': customer, 'text': text});
 
-  Future<Message> update(int id, {Status? status, Urgency? urgency, String? reply}) async => Message.fromJson(
-    await _send('PATCH', '/$id', {'status': ?status?.apiName, 'urgency': ?urgency?.name, 'reply': ?reply}),
-  );
+  Future<Message> update(int id, {Status? status, Urgency? urgency, String? reply}) =>
+      _sendOne('PATCH', '/$id', {'status': ?status?.apiName, 'urgency': ?urgency?.name, 'reply': ?reply});
 
-  Future<Message> retryAi(int id) async => Message.fromJson(await _send('POST', '/$id/retry-ai'));
+  Future<Message> retryAi(int id) => _sendOne('POST', '/$id/retry-ai');
+
+  /// For the calls that answer with one message.
+  Future<Message> _sendOne(String method, String path, [Map<String, dynamic>? body]) async =>
+      Message.fromJson(await _send(method, path, body));
 
   Future<Map<String, dynamic>> _send(String method, String path, [Map<String, dynamic>? body]) async {
     try {

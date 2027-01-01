@@ -98,10 +98,7 @@ class _ListPageState extends State<ListPage> {
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     final messages = _messages ?? const <Message>[];
-    final shown = [
-      for (final message in messages)
-        if (_filter == null || message.status == _filter) message,
-    ];
+    final shown = _withStatus(messages, _filter);
 
     return Scaffold(
       appBar: AppBar(
@@ -158,6 +155,10 @@ class _ListPageState extends State<ListPage> {
     );
   }
 }
+
+/// The messages with this status, or all of them when it is null.
+List<Message> _withStatus(List<Message> messages, Status? status) =>
+    status == null ? messages : messages.where((message) => message.status == status).toList();
 
 /// What a phone shows on the first start, before it knows where the backend is.
 class _ServerNeeded extends StatelessWidget {
@@ -218,11 +219,7 @@ class _StatusFilter extends StatelessWidget {
           for (final status in [null, ...Status.values])
             ChoiceChip(
               showCheckmark: false,
-              label: Text(
-                status == null
-                    ? '${s.all} ${messages.length}'
-                    : '${s.status(status)} ${messages.where((message) => message.status == status).length}',
-              ),
+              label: Text('${status == null ? s.all : s.status(status)} ${_withStatus(messages, status).length}'),
               selected: status == selected,
               onSelected: (_) => onSelected(status),
             ),
@@ -243,7 +240,7 @@ class MessageCard extends StatelessWidget {
     final s = Strings.of(context);
     final isDone = message.status == Status.done;
     final color = urgencyColor(message.urgency);
-    final faded = Theme.of(context).colorScheme.onSurfaceVariant;
+    final faded = TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant);
     final summary = s.summary(message);
     final aiInfo = switch (message.aiStatus) {
       AiStatus.done => s.category(message.category),
@@ -282,7 +279,7 @@ class MessageCard extends StatelessWidget {
                     Expanded(
                       child: Text(message.customer, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                     ),
-                    Text(formatTime(context, message.receivedAt), style: TextStyle(fontSize: 12, color: faded)),
+                    Text(formatTime(context, message.receivedAt), style: faded.copyWith(fontSize: 12)),
                   ],
                 ),
                 Text(
@@ -300,8 +297,8 @@ class MessageCard extends StatelessWidget {
                       s.urgency(message.urgency),
                       style: TextStyle(color: color, fontWeight: FontWeight.w700),
                     ),
-                    Text(s.status(message.status), style: TextStyle(color: faded)),
-                    if (aiInfo != null) Text(aiInfo, style: TextStyle(color: faded)),
+                    Text(s.status(message.status), style: faded),
+                    if (aiInfo != null) Text(aiInfo, style: faded),
                   ],
                 ),
               ],

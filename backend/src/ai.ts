@@ -1,5 +1,6 @@
 // Talks to the AI model and checks its answer. Nothing here touches the database.
 // Gemini and Ollama both understand the same "chat completions" request, so one function serves both.
+import { setTimeout as sleep } from "node:timers/promises";
 import * as z from "zod";
 import type { AiConfig } from "./config.ts";
 import { CATEGORIES, URGENCIES, type Triage } from "./db.ts";
@@ -61,7 +62,7 @@ function findProblem(customerText: string, answer: Triage): string | null {
   return null;
 }
 
-async function askOnce(text: string, config: AiConfig, lastProblem: string | null): Promise<Triage> {
+async function askOnce(text: string, config: AiConfig, lastProblem?: string): Promise<Triage> {
   // A mixed message counts as Arabic. Saying the language here works better than letting a small model guess.
   const language = hasArabic(text) ? "Arabic" : "English";
   const messages = [
@@ -95,9 +96,9 @@ async function askOnce(text: string, config: AiConfig, lastProblem: string | nul
 export async function askAi(text: string, config: AiConfig): Promise<Triage> {
   if (!config.baseUrl) throw new Error("no AI model is set up");
   try {
-    return await askOnce(text, config, null);
+    return await askOnce(text, config);
   } catch (error) {
-    await new Promise((resolve) => setTimeout(resolve, config.retryWaitMs));
+    await sleep(config.retryWaitMs);
     return await askOnce(text, config, describe(error));
   }
 }

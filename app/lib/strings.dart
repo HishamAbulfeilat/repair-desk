@@ -86,9 +86,10 @@ class Strings {
   String summary(Message message) => _t(message.summaryEn, message.summaryAr);
 }
 
+final _arabicLetter = RegExp(r'[\u0600-\u06FF]');
+
 /// Arabic text reads from the right, whatever the language of the app is.
-TextDirection directionOf(String text) =>
-    RegExp(r'[\u0600-\u06FF]').hasMatch(text) ? TextDirection.rtl : TextDirection.ltr;
+TextDirection directionOf(String text) => _arabicLetter.hasMatch(text) ? TextDirection.rtl : TextDirection.ltr;
 
 String formatTime(BuildContext context, DateTime time) =>
     DateFormat.MMMd(Localizations.localeOf(context).languageCode).add_jm().format(time);

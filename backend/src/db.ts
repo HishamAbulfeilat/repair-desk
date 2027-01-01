@@ -86,9 +86,9 @@ export function openStore(file: string) {
     get,
 
     list(status?: Status): Message[] {
-      const where = status ? "WHERE status = ?" : "";
-      const values = status ? [status] : [];
-      return db.prepare(`SELECT * FROM messages ${where} ${MOST_URGENT_FIRST}`).all(...values) as Message[];
+      return db
+        .prepare(`SELECT * FROM messages WHERE status = COALESCE(?, status) ${MOST_URGENT_FIRST}`)
+        .all(status ?? null) as Message[];
     },
 
     add(message: NewMessage): Message {
@@ -104,13 +104,13 @@ export function openStore(file: string) {
     },
 
     // Only the owner's columns. COALESCE keeps the old value when a field was not sent.
-    saveOwnerChanges(id: number, changes: OwnerChanges): Message | undefined {
+    saveOwnerChanges(id: number, changes: OwnerChanges): Message {
       db.prepare(
         `UPDATE messages
          SET status = COALESCE(?, status), reply = COALESCE(?, reply), owner_urgency = COALESCE(?, owner_urgency)
          WHERE id = ?`,
       ).run(changes.status ?? null, changes.reply ?? null, changes.owner_urgency ?? null, id);
-      return get(id);
+      return get(id)!;
     },
 
     // Only the AI's columns, so a late AI answer can never overwrite the owner's work.

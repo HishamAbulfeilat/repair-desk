@@ -43,8 +43,9 @@ export function createAiWorker(store: Store, config: AiConfig) {
       try {
         store.saveTriage(message.id, await askAi(message.text, config));
       } catch (error) {
-        console.error(`Message ${message.id}: ${describe(error)}`);
-        store.setAiFailed(message.id, describe(error));
+        const reason = describe(error);
+        console.error(`Message ${message.id}: ${reason}`);
+        store.setAiFailed(message.id, reason);
       }
     }
   }

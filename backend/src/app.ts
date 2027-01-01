@@ -41,8 +41,8 @@ export function createApp(store: Store, aiConfig: AiConfig) {
   app.use(express.json({ limit: "50kb" }));
   app.use(express.static("public")); // the phone app, built for the browser
 
-  function find(id: number): Message {
-    const message = store.get(id);
+  function find(params: object): Message {
+    const message = store.get(IdParam.parse(params).id);
     if (!message) throw new NotFound();
     return message;
   }
@@ -53,8 +53,7 @@ export function createApp(store: Store, aiConfig: AiConfig) {
   });
 
   app.get("/api/messages/:id", (req, res) => {
-    const { id } = IdParam.parse(req.params);
-    res.json(toJson(find(id)));
+    res.json(toJson(find(req.params)));
   });
 
   // Answers as soon as the message is saved. It does not wait for the AI.
@@ -67,19 +66,18 @@ export function createApp(store: Store, aiConfig: AiConfig) {
   });
 
   app.patch("/api/messages/:id", (req, res) => {
-    const { id } = IdParam.parse(req.params);
     const { status, reply, urgency } = OwnerInput.parse(req.body);
-    find(id);
-    res.json(toJson(store.saveOwnerChanges(id, { status, reply, owner_urgency: urgency })!));
+    const { id } = find(req.params);
+    res.json(toJson(store.saveOwnerChanges(id, { status, reply, owner_urgency: urgency })));
   });
 
   app.post("/api/messages/:id/retry-ai", (req, res) => {
-    const { id } = IdParam.parse(req.params);
-    if (find(id).ai_status === "failed") {
+    const { id, ai_status } = find(req.params);
+    if (ai_status === "failed") {
       store.setAiPending(id);
       void aiWorker.start();
     }
-    res.status(202).json(toJson(find(id)));
+    res.status(202).json(toJson(find(req.params)));
   });
 
   app.use("/api", () => {
